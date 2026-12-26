@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Random Cozy Mystery Recommendation</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      max-width: 600px;
+      margin: 40px auto;
+      padding: 20px;
+      background: #f8f4e9;
+      color: #333;
+      text-align: center;
+    }
+    h1 { color: #5a3e2b; }
+    button {
+      background: #8b5e3c;
+      color: white;
+      border: none;
+      padding: 14px 28px;
+      font-size: 18px;
+      border-radius: 8px;
+      cursor: pointer;
+      margin: 20px 0;
+    }
+    button:hover { background: #6d4a2f; }
+    button.secondary {
+      background: #6a5a4a;
+      margin-left: 10px;
+    }
+    button.secondary:hover { background: #53463a; }
+    #result {
+      background: white;
+      border-radius: 12px;
+      padding: 24px;
+      margin-top: 20px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      min-height: 120px;
+      text-align: left;
+    }
+    #result.list {
+      max-height: 70vh;
+      overflow-y: auto;
+    }
+    .rank { color: #8b5e3c; font-weight: bold; }
+    a { color: #8b5e3c; }
+    .show-item {
+      border-bottom: 1px solid #eee;
+      padding: 12px 0;
+    }
+    .show-item:last-child { border-bottom: none; }
+    .show-item h3 { margin: 0 0 6px 0; }
+  </style>
+</head>
+<body>
+  <h1>🎲 Random Show Recommendation</h1>
+  <p>For fans of Ludwig, Father Brown, Midsomer Murders, Vienna Blood & more</p>
+  <button onclick="recommend()">Get a Random Recommendation</button>
+  <button class="secondary" onclick="showList()">Show Full List</button>
+  <div id="result">Click a button to start!</div>
+
+  <script>
+    const shows = [
+      { rank: 1, name: "Sister Boniface Mysteries", why: "Father Brown spin-off: 1960s nun forensic scientist solving village mysteries.", watch: "https://www.bbc.co.uk/iplayer/episodes/m002265b/sister-boniface-mysteries" },
+      { rank: 2, name: "The Marlow Murder Club", why: "Three amateur detectives in a pretty English town. Very Death in Paradise / Midsomer energy.", watch: "https://www.channel4.com/programmes/the-marlow-murder-club" },
+      { rank: 3, name: "Vienna Blood", why: "Elegant 1900s Austrian period mysteries with beautiful production.", watch: "https://www.bbc.co.uk/iplayer/episodes/m000bhqj/vienna-blood" },
+      { rank: 4, name: "Agatha Raisin", why: "Sharp, glamorous Cotswolds amateur sleuth. Light-hearted and fun.", watch: "https://acorn.tv/" },
+      { rank: 5, name: "Only Murders in the Building", why: "Witty, well-produced true-crime comedy. Current season is set in London.", watch: "https://www.disneyplus.com/en-gb" },
+      { rank: 6, name: "McDonald & Dodds", why: "Odd-couple police detectives solving cases in beautiful Bath.", watch: "https://www.itv.com/watch/mcdonald-and-dodds/2a7401" },
+      { rank: 7, name: "The Chelsea Detective", why: "Gentle London police procedural with a quirky lead living on a houseboat.", watch: "https://www.channel4.com/programmes/the-chelsea-detective" },
+      { rank: 8, name: "Rosemary & Thyme", why: "Two middle-aged gardeners who keep stumbling into murders. Pure cosy comfort.", watch: "https://www.itv.com/" },
+      { rank: 9, name: "Shakespeare & Hathaway", why: "Mismatched private investigators in Stratford-upon-Avon. Quirky and light.", watch: "https://www.bbc.co.uk/iplayer" },
+      { rank: 10, name: "Queens of Mystery", why: "Three aunties help their niece solve crimes. Warm and witty.", watch: "https://www.acorn.tv/" },
+      { rank: 11, name: "Hudson & Rex", why: "Canadian remake of Kommissar Rex — detective + loyal German Shepherd.", watch: "https://www.nowtv.com/" },
+      { rank: 12, name: "Whitstable Pearl", why: "Oyster bar owner moonlights as a private detective on the Kent coast.", watch: "https://acorn.tv/" },
+      { rank: 13, name: "Death Valley", why: "Retired actor helps police solve cases in a Welsh village. Gentle and charming.", watch: "https://www.bbc.co.uk/iplayer" },
+      { rank: 14, name: "Cadfael", why: "Medieval monk-herbalist solves crimes. Beautiful period production.", watch: "https://www.amazon.co.uk/" },
+      { rank: 15, name: "Jonathan Creek", why: "Illusion designer solves impossible crimes. Clever and cosy.", watch: "https://www.bbc.co.uk/iplayer" },
+      { rank: 16, name: "Vera", why: "Character-led Northumberland detective. Warm and reliable.", watch: "https://www.itv.com/" },
+      { rank: 17, name: "Pagan Peak (Der Pass)", why: "Atmospheric Alpine border thriller they already liked the tone of.", watch: "https://www.amazon.co.uk/" },
+      { rank: 18, name: "The Inspector Alleyn Mysteries", why: "Classic aristocratic detective in post-war Britain.", watch: "https://www.amazon.co.uk/" },
+      { rank: 19, name: "Magpie Murders", why: "Meta mystery-within-a-mystery based on Anthony Horowitz books.", watch: "https://www.bbc.co.uk/iplayer" },
+      { rank: 20, name: "The Thursday Murder Club", why: "Film version of Richard Osman’s retirement-home amateur detectives.", watch: "https://www.netflix.com/" },
+      { rank: 21, name: "Psych", why: "Fake psychic consultant solves crimes with lots of humour.", watch: "https://www.amazon.co.uk/" },
+      { rank: 22, name: "Columbo", why: "Classic inverted mysteries with a lovable, bumbling detective.", watch: "https://www.amazon.co.uk/" },
+      { rank: 23, name: "The Mentalist", why: "Observant consultant helps police. Light procedural tone.", watch: "https://www.amazon.co.uk/" },
+      { rank: 24, name: "Murder in Suburbia", why: "Two female detectives in a quiet English town. Easy and fun.", watch: "https://www.itv.com/" },
+      { rank: 25, name: "Dalziel & Pascoe", why: "Classic mismatched Yorkshire detective pair.", watch: "https://www.bbc.co.uk/iplayer" },
+      { rank: 26, name: "The Residence", why: "White House murder mystery with a quirky detective. Well-produced.", watch: "https://www.netflix.com/" },
+      { rank: 27, name: "Bookish", why: "Bookstore owner solves literary-tinged mysteries.", watch: "https://www.bbc.co.uk/iplayer" },
+      { rank: 28, name: "Tatort (selected episodes)", why: "Long-running German/Austrian police procedural. Many atmospheric ones.", watch: "https://www.ardmediathek.de/" },
+      { rank: 29, name: "Shetland", why: "Atmospheric Scottish island mysteries. Slightly darker but excellent.", watch: "https://www.bbc.co.uk/iplayer" },
+      { rank: 30, name: "Castle", why: "Writer shadows a detective. Fun banter (you may have already seen this).", watch: "https://www.disneyplus.com/" }
+    ];
+
+    function recommend() {
+      const show = shows[Math.floor(Math.random() * shows.length)];
+      const result = document.getElementById('result');
+      result.className = '';
+      result.innerHTML = `
+        <div class="rank">#${show.rank} of 30</div>
+        <h2>${show.name}</h2>
+        <p>${show.why}</p>
+        <p><a href="${show.watch}" target="_blank" rel="noopener" onclick="openLink(event, '${show.watch}')">Where to watch in the UK →</a></p>
+        <button onclick="copyForWhatsApp('${show.name.replace(/'/g, \"\\'\")}', '${show.why.replace(/'/g, \"\\'\")}', '${show.watch}')" style="margin-top:12px; padding:8px 16px; font-size:14px;">Copy for WhatsApp</button>
+      `;
+    }
+
+    function showList() {
+      const result = document.getElementById('result');
+      result.className = 'list';
+      result.innerHTML = shows.map(show => `
+        <div class="show-item">
+          <h3><span class="rank">#${show.rank}</span> ${show.name}</h3>
+          <p>${show.why}</p>
+          <p><a href="${show.watch}" target="_blank" rel="noopener" onclick="openLink(event, '${show.watch}')">Where to watch →</a></p>
+        </div>
+      `).join('');
+    }
+
+    function openLink(event, url) {
+      event.preventDefault();
+      window.open(url, '_blank');
+      setTimeout(() => {
+        if (!document.hidden) window.location.href = url;
+      }, 300);
+    }
+
+    function copyForWhatsApp(name, why, url) {
+      const text = `📺 Recommendation: ${name}\n\n${why}\n\nWatch here: ${url}`;
+      navigator.clipboard.writeText(text).then(() => {
+        alert('Copied! Paste into WhatsApp — the link will be clickable.');
+      }).catch(() => {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        alert('Copied! Paste into WhatsApp — the link will be clickable.');
+      });
+    }
+  </script>
+</body>
+</html>
