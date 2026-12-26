@@ -23,13 +23,10 @@
       font-size: 18px;
       border-radius: 8px;
       cursor: pointer;
-      margin: 20px 0;
+      margin: 10px;
     }
     button:hover { background: #6d4a2f; }
-    button.secondary {
-      background: #6a5a4a;
-      margin-left: 10px;
-    }
+    button.secondary { background: #6a5a4a; }
     button.secondary:hover { background: #53463a; }
     #result {
       background: white;
@@ -40,18 +37,13 @@
       min-height: 120px;
       text-align: left;
     }
-    #result.list {
-      max-height: 70vh;
-      overflow-y: auto;
-    }
+    #result.list { max-height: 70vh; overflow-y: auto; }
     .rank { color: #8b5e3c; font-weight: bold; }
     a { color: #8b5e3c; }
-    .show-item {
-      border-bottom: 1px solid #eee;
-      padding: 12px 0;
-    }
+    .show-item { border-bottom: 1px solid #eee; padding: 12px 0; }
     .show-item:last-child { border-bottom: none; }
     .show-item h3 { margin: 0 0 6px 0; }
+    .copy-btn { font-size: 14px; padding: 8px 16px; margin-top: 10px; }
   </style>
 </head>
 <body>
@@ -99,40 +91,39 @@
       const show = shows[Math.floor(Math.random() * shows.length)];
       const result = document.getElementById('result');
       result.className = '';
-      result.innerHTML = `
-        <div class="rank">#${show.rank} of 30</div>
-        <h2>${show.name}</h2>
-        <p>${show.why}</p>
-        <p><a href="${show.watch}" target="_blank" rel="noopener" onclick="openLink(event, '${show.watch}')">Where to watch in the UK →</a></p>
-        <button onclick="copyForWhatsApp('${show.name.replace(/'/g, \"\\'\")}', '${show.why.replace(/'/g, \"\\'\")}', '${show.watch}')" style="margin-top:12px; padding:8px 16px; font-size:14px;">Copy for WhatsApp</button>
-      `;
+      result.innerHTML = 
+        '<div class="rank">#' + show.rank + ' of 30</div>' +
+        '<h2>' + show.name + '</h2>' +
+        '<p>' + show.why + '</p>' +
+        '<p><a href="' + show.watch + '" target="_blank" rel="noopener">Where to watch in the UK →</a></p>' +
+        '<button class="copy-btn" onclick="copyForWhatsApp(this)" data-name="' + show.name.replace(/"/g, '"') + '" data-why="' + show.why.replace(/"/g, '"') + '" data-url="' + show.watch + '">Copy for WhatsApp</button>';
     }
 
     function showList() {
       const result = document.getElementById('result');
       result.className = 'list';
-      result.innerHTML = shows.map(show => `
-        <div class="show-item">
-          <h3><span class="rank">#${show.rank}</span> ${show.name}</h3>
-          <p>${show.why}</p>
-          <p><a href="${show.watch}" target="_blank" rel="noopener" onclick="openLink(event, '${show.watch}')">Where to watch →</a></p>
-        </div>
-      `).join('');
+      result.innerHTML = shows.map(function(show) {
+        return '<div class="show-item">' +
+          '<h3><span class="rank">#' + show.rank + '</span> ' + show.name + '</h3>' +
+          '<p>' + show.why + '</p>' +
+          '<p><a href="' + show.watch + '" target="_blank" rel="noopener">Where to watch →</a></p>' +
+          '</div>';
+      }).join('');
     }
 
-    function openLink(event, url) {
-      event.preventDefault();
-      window.open(url, '_blank');
-      setTimeout(() => {
-        if (!document.hidden) window.location.href = url;
-      }, 300);
-    }
-
-    function copyForWhatsApp(name, why, url) {
-      const text = `📺 Recommendation: ${name}\n\n${why}\n\nWatch here: ${url}`;
-      navigator.clipboard.writeText(text).then(() => {
-        alert('Copied! Paste into WhatsApp — the link will be clickable.');
-      }).catch(() => {
+    function copyForWhatsApp(btn) {
+      const name = btn.getAttribute('data-name');
+      const why = btn.getAttribute('data-why');
+      const url = btn.getAttribute('data-url');
+      const text = '📺 Recommendation: ' + name + '\\n\\n' + why + '\\n\\nWatch here: ' + url;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function() {
+          alert('Copied! Paste into WhatsApp — the link will be clickable.');
+        }).catch(fallback);
+      } else {
+        fallback();
+      }
+      function fallback() {
         const ta = document.createElement('textarea');
         ta.value = text;
         document.body.appendChild(ta);
@@ -140,7 +131,7 @@
         document.execCommand('copy');
         document.body.removeChild(ta);
         alert('Copied! Paste into WhatsApp — the link will be clickable.');
-      });
+      }
     }
   </script>
 </body>
